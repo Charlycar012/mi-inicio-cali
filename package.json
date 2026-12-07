@@ -1,0 +1,10 @@
+{
+  "name": "mi-inicio-cali",
+  "version": "1.0.0",
+  "description": "Pantalla de inicio para Samsung TV con paisajes de Cali que cambian con la hora y el clima.",
+  "appName": "Mi Inicio",
+  "packageType": "app",
+  "appPath": "index.html",
+  "keys": ["ColorF0Red", "ColorF1Green"],
+  "license": "MIT"
+}

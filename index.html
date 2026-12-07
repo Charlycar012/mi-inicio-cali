@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi Inicio</title>
+<style>
+  /* Tizen web apps render at 1920x1080 */
+  :root { --acc:#ffc46b; --fg:#ffffff; --mut:rgba(255,255,255,.78); --glass:rgba(10,14,28,.42); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:#0b1020; }
+  body { color:var(--fg); font-family:"SamsungOne","Samsung Sans",system-ui,sans-serif; }
+  #bg, #bg2 { position:absolute; inset:0; transition:opacity 1.5s; }
+  #bg svg, #bg2 svg { width:100%; height:100%; display:block; }
+  #bg2 { opacity:0; }
+  .star { animation:tw 3.5s ease-in-out infinite alternate; }
+  @keyframes tw { from{opacity:.25} to{opacity:1} }
+  .cloud { animation:drift linear infinite; }
+  @keyframes drift { from{transform:translateX(-400px)} to{transform:translateX(400px)} }
+  .rain { animation:fall .55s linear infinite; }
+  @keyframes fall { from{transform:translate(0,-60px)} to{transform:translate(-18px,0)} }
+  .ripple { animation:rip 2.8s ease-in-out infinite alternate; }
+  @keyframes rip { from{opacity:.1} to{opacity:.5} }
+  #ui { position:absolute; inset:0; text-shadow:0 2px 12px rgba(0,0,0,.45); }
+  header { padding:64px 110px 0; display:flex; justify-content:space-between; align-items:flex-start; }
+  #clock { font-size:132px; font-weight:200; letter-spacing:-3px; line-height:1; }
+  #date { font-size:34px; color:var(--mut); margin-top:12px; text-transform:capitalize; }
+  #right { text-align:right; }
+  #temp { font-size:64px; font-weight:300; }
+  #wx { font-size:30px; color:var(--mut); margin-top:6px; }
+  #hello { font-size:30px; color:var(--mut); margin-top:4px; }
+  h2 { font-size:22px; font-weight:600; color:var(--mut); margin:0 0 12px; letter-spacing:2px; text-transform:uppercase; }
+  section { padding:0 110px; position:absolute; left:0; right:0; margin:0; }
+  .fav-sec { top:640px; }
+  .all-sec { top:880px; }
+  .row { display:flex; gap:28px; }
+  .tile { position:relative; background:var(--glass); border:1px solid rgba(255,255,255,.12); border-radius:26px;
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+          transition:transform .15s, box-shadow .15s, background .15s; flex:none; text-shadow:none;
+          -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  .tile img { width:50%; height:50%; object-fit:contain; }
+  .tile .ini { width:96px; height:96px; border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:600; color:#fff; }
+  .tile .brand { width:78%; height:52%; border-radius:16px; display:flex; align-items:center; justify-content:center;
+                 font-weight:800; font-size:34px; letter-spacing:.5px; box-shadow:0 4px 14px rgba(0,0,0,.35); white-space:nowrap; overflow:hidden; }
+  #all .tile .brand { font-size:22px; height:50%; border-radius:12px; }
+  .tile .nm { font-size:25px; max-width:90%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fav .tile { width:250px; height:170px; }
+  .fav .tile .ini { width:80px; height:80px; font-size:44px; }
+  #all { display:flex; flex-wrap:wrap; gap:18px; height:128px; padding-top:6px; overflow:hidden; }
+  #all .tile { width:190px; height:112px; gap:6px; }
+  #all .tile img { width:42%; height:42%; }
+  #all .tile .ini { width:52px; height:52px; font-size:28px; border-radius:14px; }
+  #all .tile .nm { font-size:19px; }
+  .tile.focus { transform:scale(1.08); background:rgba(255,255,255,.22); box-shadow:0 0 0 5px var(--acc), 0 18px 50px rgba(0,0,0,.5); z-index:2; }
+  .tile .star2 { position:absolute; top:8px; right:14px; font-size:26px; color:var(--acc); }
+  .tools { top:250px; left:auto; right:110px; padding:0; }
+  .tools .row { gap:16px; }
+  .tools .tile { width:auto; padding:0 24px; height:58px; flex-direction:row; font-size:22px; border-radius:16px; }
+  body.edit .fav .tile { animation:wig .35s infinite alternate; }
+  @keyframes wig { from{transform:rotate(-1.2deg)} to{transform:rotate(1.2deg)} }
+  body.edit .fav .tile.focus { animation:none; }
+  #hint { position:absolute; top:322px; right:110px; font-size:20px; color:var(--mut); text-align:right; max-width:760px; }
+  #empty { font-size:28px; color:var(--mut); padding:60px 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="bg2"></div>
+<div id="ui">
+  <header>
+    <div><div id="clock">--:--</div><div id="date"></div></div>
+    <div id="right"><div id="temp"></div><div id="wx">Cali</div><div id="hello"></div></div>
+  </header>
+  <section class="fav fav-sec"><h2>Favoritas</h2><div class="row" id="favs"></div></section>
+  <section class="all-sec"><h2>Todas las apps</h2><div id="all"></div></section>
+  <section class="tools"><div class="row" id="tools"></div></section>
+  <div id="hint"></div>
+</div>
+
+<script src="scene.js"></script>
+<script>
+var KEY = { LEFT:37, UP:38, RIGHT:39, DOWN:40, ENTER:13, BACK:10009, BACK_PC:8, RED:403, GREEN:404 };
+var SCENES = [ { id:'auto', label:'Automático' }, { id:'cali', label:'Cali' }, { id:'pance', label:'Río Pance' }, { id:'valle', label:'Valle del Cauca' } ];
+var DEFAULT_FAVS = ['sin anuncios', 'netflix', 'prime', 'disney', 'spotify', 'max'];
+var COLORS = ['#e5484d','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+var CALI = { lat: 3.4516, lon: -76.5320 };
+var onTv = typeof tizen !== 'undefined';
+var apps = [], favIds = [], sceneIdx = 0, editMode = false;
+var weather = { kind: 'despejado', temp: null, text: '' };
+var rows = [], cur = { r:1, i:0 }, lastSceneKey = '';
+
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* ---------- background ---------- */
+function currentScene() {
+  var s = SCENES[sceneIdx].id;
+  if (s !== 'auto') return s;
+  var order = ['cali', 'pance', 'valle'];
+  return order[Math.floor(Date.now() / 3600000) % order.length]; // changes every hour
+}
+function paintBackground(force) {
+  var h = new Date().getHours() + new Date().getMinutes() / 60;
+  var period = Scene.periodFor(Math.floor(h));
+  var key = currentScene() + period + weather.kind;
+  if (key === lastSceneKey && !force) return;
+  lastSceneKey = key;
+  var a = document.getElementById('bg'), b = document.getElementById('bg2');
+  var showB = a.style.opacity !== '0';
+  (showB ? b : a).innerHTML = Scene.render(currentScene(), period, weather.kind, h);
+  a.style.opacity = showB ? '0' : '1'; b.style.opacity = showB ? '1' : '0';
+  setTimeout(function () { (showB ? a : b).innerHTML = ''; }, 1600); // free the hidden layer
+  document.documentElement.style.setProperty('--acc', period === 'dia' ? '#ffd166' : period === 'noche' ? '#8fb4ff' : '#ffb36b');
+}
+
+/* ---------- weather in Cali (Open-Meteo, no key needed) ---------- */
+function loadWeather() {
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CALI.lat + '&longitude=' + CALI.lon + '&current=temperature_2m,weather_code&timezone=America%2FBogota';
+  var x = new XMLHttpRequest();
+  x.open('GET', url); x.timeout = 10000;
+  x.onload = function () {
+    try {
+      var c = JSON.parse(x.responseText).current, code = c.weather_code;
+      weather.temp = Math.round(c.temperature_2m);
+      weather.kind = code <= 1 ? 'despejado' : code <= 48 ? 'nublado' : 'lluvia';
+      weather.text = code <= 1 ? 'Despejado' : code <= 3 ? 'Parcialmente nublado' : code <= 48 ? 'Nublado' : code >= 95 ? 'Tormenta' : 'Lluvia';
+    } catch (e) {}
+    showWeather(); paintBackground();
+  };
+  x.send();
+}
+function showWeather() {
+  document.getElementById('temp').textContent = weather.temp === null ? '' : weather.temp + '°';
+  document.getElementById('wx').textContent = 'Cali' + (weather.text ? ' · ' + weather.text : '');
+}
+
+/* ---------- apps ----------
+   TizenBrew modules can't list installed apps, so this is the list found on this TV.
+   id = the TV's app id; bg/fg = brand-coloured tile (no logo images are bundled). */
+var APP_LIST = [
+  { id: 'tizentube', name: 'Sin anuncios', label: 'TizenTube', bg: 'linear-gradient(135deg,#ff0033,#8a0018)', fg: '#fff' },
+  { id: '3201907018807', name: 'Netflix', label: 'NETFLIX', bg: '#000', fg: '#e50914' },
+  { id: '3201910019365', name: 'Prime Video', label: 'prime video', bg: '#0f171e', fg: '#00a8e1' },
+  { id: '3201901017640', name: 'Disney+', label: 'Disney+', bg: 'linear-gradient(135deg,#0b1a4a,#1d4fb8)', fg: '#fff' },
+  { id: '3201606009684', name: 'Spotify', label: 'Spotify', bg: '#121212', fg: '#1ed760' },
+  { id: '3201601007230', name: 'Max', label: 'max', bg: 'linear-gradient(135deg,#002be7,#000c5c)', fg: '#fff' },
+  { id: '111299001912', name: 'YouTube', label: 'YouTube', bg: '#fff', fg: '#ff0000' },
+  { id: '3201807016597', name: 'Apple TV', label: 'tv', bg: '#111', fg: '#fff' },
+  { id: '3202010022079', name: 'ViX', label: 'ViX', bg: '#ff5a00', fg: '#fff' },
+  { id: '3201512006963', name: 'Plex', label: 'plex', bg: '#1f1f1f', fg: '#e5a00d' }
+];
+function loadApps(done) { done(APP_LIST); }
+
+function launch(app) {
+  if (app.id === 'tizentube') { // back to TizenBrew, where TizenTube is opened
+    if (history.length > 1) history.back(); else location.href = 'http://127.0.0.1:8081/tizenbrew-ui/dist/index.html';
+    return;
+  }
+  if (!onTv && location.protocol === 'file:') { flash('Abriría: ' + app.name); return; }
+  // The TV's own local API opens any installed app (same thing a phone remote app does)
+  fetch('http://127.0.0.1:8001/api/v2/applications/' + app.id, { method: 'POST', mode: 'no-cors' })
+    .catch(function () {
+      try { tizen.application.launch(app.id, null, function () { flash('No se pudo abrir ' + app.name); }); }
+      catch (e) { flash('No se pudo abrir ' + app.name); }
+    });
+}
+
+/* ---------- UI ---------- */
+function tile(app, withStar) {
+  var t = document.createElement('div');
+  t.className = 'tile';
+  var brand = app.bg
+    ? '<div class="brand" style="background:' + app.bg + ';color:' + app.fg + '">' + esc(app.label || app.name) + '</div>'
+    : '<div class="ini" style="background:' + COLORS[Math.abs(hash(app.name)) % COLORS.length] + '">' + esc(app.name.charAt(0).toUpperCase()) + '</div>';
+  t.innerHTML = brand + '<div class="nm">' + esc(app.name) + '</div>' + (withStar ? '<span class="star2">★</span>' : '');
+  return t;
+}
+function toolTile(label) { var t = document.createElement('div'); t.className = 'tile'; t.textContent = label; return t; }
+
+function render() {
+  var keepR = cur.r, keepI = cur.i;
+  rows = [];
+  var favEl = document.getElementById('favs'), allEl = document.getElementById('all'), toolEl = document.getElementById('tools');
+  favEl.innerHTML = ''; allEl.innerHTML = ''; toolEl.innerHTML = '';
+
+  var favItems = [];
+  favIds.forEach(function (id) {
+    var app = apps.filter(function (a) { return a.id === id; })[0];
+    if (!app) return;
+    var t = tile(app); favEl.appendChild(t);
+    favItems.push({ el: t, action: function () { if (editMode) toggleFav(app.id); else launch(app); } });
+  });
+  if (!favItems.length) { var e = document.createElement('div'); e.id = 'empty'; e.textContent = 'Pulsa "Editar favoritas" y elige tus apps.'; favEl.appendChild(e); }
+  else rows.push({ items: favItems, cols: favItems.length });
+
+  var allItems = apps.map(function (app) {
+    var t = tile(app, favIds.indexOf(app.id) >= 0); allEl.appendChild(t);
+    return { el: t, action: function () { if (editMode) toggleFav(app.id); else launch(app); } };
+  });
+  var cols = 8;
+  for (var i = 0; i < allItems.length; i += cols) rows.push({ items: allItems.slice(i, i + cols), cols: cols, scroll: true });
+
+  var tools = [
+    { label: editMode ? '✓ Listo' : '✎ Editar favoritas', action: toggleEdit },
+    { label: '🏞 Fondo: ' + SCENES[sceneIdx].label, action: nextScene }
+  ].map(function (o) { var t = toolTile(o.label); toolEl.appendChild(t); return { el: t, action: o.action }; });
+  rows.unshift({ items: tools, cols: tools.length, right: true }); // tools sit top-right, above favourites
+
+  cur.r = Math.min(keepR, rows.length - 1);
+  cur.i = Math.min(keepI, rows[cur.r].items.length - 1);
+  focus();
+  document.getElementById('hint').textContent = editMode
+    ? 'Modo edición: OK en una app de "Todas" la añade · OK en una favorita la quita · Atrás para terminar'
+    : 'OK abre la app · botón rojo: editar favoritas · botón verde: cambiar fondo';
+}
+function focus() {
+  document.querySelectorAll('.tile.focus').forEach(function (t) { t.classList.remove('focus'); });
+  var it = rows[cur.r] && rows[cur.r].items[cur.i];
+  if (!it) return;
+  it.el.classList.add('focus');
+  var all = document.getElementById('all');
+  if (all.contains(it.el)) all.scrollTop = Math.max(0, it.el.offsetTop - all.offsetTop - 6);
+}
+function move(dr, di) {
+  if (dr) {
+    var nr = cur.r + dr;
+    if (nr < 0 || nr >= rows.length) return;
+    var from = rows[cur.r], frac = from.cols > 1 ? cur.i / (from.cols - 1) : 0;
+    cur.r = nr;
+    var n = rows[nr].items.length;
+    if (rows[nr].scroll && from.scroll) cur.i = Math.min(cur.i, n - 1);
+    else if (rows[nr].right) cur.i = n - 1;          // tools are on the right edge
+    else if (from.right) cur.i = rows[nr].items.length - 1;
+    else cur.i = Math.min(n - 1, Math.round(frac * (rows[nr].cols - 1)));
+  } else cur.i = Math.max(0, Math.min(rows[cur.r].items.length - 1, cur.i + di));
+  focus();
+}
+function toggleFav(id) { var k = favIds.indexOf(id); if (k >= 0) favIds.splice(k, 1); else favIds.push(id); store('favs', favIds); render(); }
+function toggleEdit() { editMode = !editMode; document.body.classList.toggle('edit', editMode); render(); }
+function nextScene() { sceneIdx = (sceneIdx + 1) % SCENES.length; store('scene', sceneIdx); paintBackground(true); render(); }
+function flash(msg) { document.getElementById('hint').textContent = msg; setTimeout(render, 2500); }
+
+function tick() {
+  var d = new Date(), h = d.getHours();
+  document.getElementById('clock').textContent = ('0' + h).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  document.getElementById('date').textContent = d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('hello').textContent = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  paintBackground();
+}
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+document.addEventListener('keydown', function (e) {
+  switch (e.keyCode) {
+    case KEY.LEFT: move(0, -1); break;
+    case KEY.RIGHT: move(0, 1); break;
+    case KEY.UP: move(-1, 0); break;
+    case KEY.DOWN: move(1, 0); break;
+    case KEY.ENTER: var it = rows[cur.r] && rows[cur.r].items[cur.i]; if (it) it.action(); break;
+    case KEY.RED: toggleEdit(); break;
+    case KEY.GREEN: nextScene(); break;
+    case KEY.BACK: case KEY.BACK_PC: if (editMode) toggleEdit(); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+
+if (onTv) { try { ['ColorF0Red', 'ColorF1Green'].forEach(function (k) { tizen.tvinputdevice.registerKey(k); }); } catch (e) {} }
+
+sceneIdx = store('scene') || 0;
+tick(); setInterval(tick, 10000);
+loadWeather(); setInterval(loadWeather, 20 * 60000);
+loadApps(function (list) {
+  apps = list;
+  favIds = store('favs');
+  if (!favIds) {
+    favIds = [];
+    DEFAULT_FAVS.forEach(function (want) {
+      var a = apps.filter(function (x) { return x.name.toLowerCase().indexOf(want) >= 0; })[0];
+      if (a && favIds.indexOf(a.id) < 0) favIds.push(a.id);
+    });
+    store('favs', favIds);
+  }
+  render();
+});
+</script>
+</body>
+</html>

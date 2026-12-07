@@ -4,23 +4,16 @@
 <meta charset="utf-8">
 <title>Mi Inicio</title>
 <style>
-  /* Tizen web apps render at 1920x1080 */
-  :root { --acc:#ffc46b; --fg:#ffffff; --mut:rgba(255,255,255,.78); --glass:rgba(10,14,28,.42); }
+  /* Tizen web apps render at 1920x1080. Kept light on purpose: no blur, no running animations. */
+  :root { --acc:#ffc46b; --fg:#ffffff; --mut:rgba(255,255,255,.8); }
   * { box-sizing:border-box; }
   html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:#0b1020; }
   body { color:var(--fg); font-family:"SamsungOne","Samsung Sans",system-ui,sans-serif; }
-  #bg, #bg2 { position:absolute; inset:0; transition:opacity 1.5s; }
-  #bg svg, #bg2 svg { width:100%; height:100%; display:block; }
-  #bg2 { opacity:0; }
-  .star { animation:tw 3.5s ease-in-out infinite alternate; }
-  @keyframes tw { from{opacity:.25} to{opacity:1} }
-  .cloud { animation:drift linear infinite; }
-  @keyframes drift { from{transform:translateX(-400px)} to{transform:translateX(400px)} }
-  .rain { animation:fall .55s linear infinite; }
-  @keyframes fall { from{transform:translate(0,-60px)} to{transform:translate(-18px,0)} }
-  .ripple { animation:rip 2.8s ease-in-out infinite alternate; }
-  @keyframes rip { from{opacity:.1} to{opacity:.5} }
-  #ui { position:absolute; inset:0; text-shadow:0 2px 12px rgba(0,0,0,.45); }
+  .bg { position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 1.2s; }
+  .bg.on { opacity:1; }
+  #shade { position:absolute; inset:0;
+           background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 48%, rgba(0,0,0,.78) 72%, rgba(0,0,0,.9) 100%); }
+  #ui { position:absolute; inset:0; text-shadow:0 2px 10px rgba(0,0,0,.6); }
   header { padding:64px 110px 0; display:flex; justify-content:space-between; align-items:flex-start; }
   #clock { font-size:132px; font-weight:200; letter-spacing:-3px; line-height:1; }
   #date { font-size:34px; color:var(--mut); margin-top:12px; text-transform:capitalize; }
@@ -33,37 +26,30 @@
   .fav-sec { top:640px; }
   .all-sec { top:880px; }
   .row { display:flex; gap:28px; }
-  .tile { position:relative; background:var(--glass); border:1px solid rgba(255,255,255,.12); border-radius:26px;
-          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
-          transition:transform .15s, box-shadow .15s, background .15s; flex:none; text-shadow:none;
-          -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
-  .tile img { width:50%; height:50%; object-fit:contain; }
-  .tile .ini { width:96px; height:96px; border-radius:24px; display:flex; align-items:center; justify-content:center; font-size:52px; font-weight:600; color:#fff; }
+  .tile { position:relative; background:rgba(12,16,28,.72); border:1px solid rgba(255,255,255,.14); border-radius:26px;
+          display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; flex:none; text-shadow:none; }
   .tile .brand { width:78%; height:52%; border-radius:16px; display:flex; align-items:center; justify-content:center;
-                 font-weight:800; font-size:34px; letter-spacing:.5px; box-shadow:0 4px 14px rgba(0,0,0,.35); white-space:nowrap; overflow:hidden; }
-  #all .tile .brand { font-size:22px; height:50%; border-radius:12px; }
+                 font-weight:800; font-size:34px; letter-spacing:.5px; white-space:nowrap; overflow:hidden; }
   .tile .nm { font-size:25px; max-width:90%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .fav .tile { width:250px; height:170px; }
-  .fav .tile .ini { width:80px; height:80px; font-size:44px; }
   #all { display:flex; flex-wrap:wrap; gap:18px; height:128px; padding-top:6px; overflow:hidden; }
   #all .tile { width:190px; height:112px; gap:6px; }
-  #all .tile img { width:42%; height:42%; }
-  #all .tile .ini { width:52px; height:52px; font-size:28px; border-radius:14px; }
+  #all .tile .brand { font-size:22px; height:50%; border-radius:12px; }
   #all .tile .nm { font-size:19px; }
-  .tile.focus { transform:scale(1.08); background:rgba(255,255,255,.22); box-shadow:0 0 0 5px var(--acc), 0 18px 50px rgba(0,0,0,.5); z-index:2; }
-  .tile .star2 { position:absolute; top:8px; right:14px; font-size:26px; color:var(--acc); }
+  .tile.focus { transform:scale(1.08); background:rgba(40,46,64,.92); box-shadow:0 0 0 5px var(--acc); z-index:2; }
+  .tile .star2 { position:absolute; top:6px; right:12px; font-size:24px; color:var(--acc); }
   .tools { top:250px; left:auto; right:110px; padding:0; }
   .tools .row { gap:16px; }
   .tools .tile { width:auto; padding:0 24px; height:58px; flex-direction:row; font-size:22px; border-radius:16px; }
-  body.edit .fav .tile { animation:wig .35s infinite alternate; }
-  @keyframes wig { from{transform:rotate(-1.2deg)} to{transform:rotate(1.2deg)} }
-  body.edit .fav .tile.focus { animation:none; }
+  body.edit .fav .tile { outline:3px dashed rgba(255,255,255,.5); outline-offset:4px; }
   #hint { position:absolute; top:322px; right:110px; font-size:20px; color:var(--mut); text-align:right; max-width:760px; }
+  #credit { position:absolute; bottom:14px; right:110px; font-size:15px; color:rgba(255,255,255,.55); text-shadow:none; }
   #empty { font-size:28px; color:var(--mut); padding:60px 0; }
 </style>
 </head>
 <body>
-<div id="bg"></div><div id="bg2"></div>
+<div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
+<div id="shade"></div>
 <div id="ui">
   <header>
     <div><div id="clock">--:--</div><div id="date"></div></div>
@@ -73,66 +59,25 @@
   <section class="all-sec"><h2>Todas las apps</h2><div id="all"></div></section>
   <section class="tools"><div class="row" id="tools"></div></section>
   <div id="hint"></div>
+  <div id="credit"></div>
 </div>
 
-<script src="scene.js"></script>
 <script>
 var KEY = { LEFT:37, UP:38, RIGHT:39, DOWN:40, ENTER:13, BACK:10009, BACK_PC:8, RED:403, GREEN:404 };
-var SCENES = [ { id:'auto', label:'Automático' }, { id:'cali', label:'Cali' }, { id:'pance', label:'Río Pance' }, { id:'valle', label:'Valle del Cauca' } ];
-var DEFAULT_FAVS = ['sin anuncios', 'netflix', 'prime', 'disney', 'spotify', 'max'];
-var COLORS = ['#e5484d','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#14b8a6','#f97316'];
 var CALI = { lat: 3.4516, lon: -76.5320 };
-var onTv = typeof tizen !== 'undefined';
-var apps = [], favIds = [], sceneIdx = 0, editMode = false;
-var weather = { kind: 'despejado', temp: null, text: '' };
-var rows = [], cur = { r:1, i:0 }, lastSceneKey = '';
-
-function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-
-/* ---------- background ---------- */
-function currentScene() {
-  var s = SCENES[sceneIdx].id;
-  if (s !== 'auto') return s;
-  var order = ['cali', 'pance', 'valle'];
-  return order[Math.floor(Date.now() / 3600000) % order.length]; // changes every hour
-}
-function paintBackground(force) {
-  var h = new Date().getHours() + new Date().getMinutes() / 60;
-  var period = Scene.periodFor(Math.floor(h));
-  var key = currentScene() + period + weather.kind;
-  if (key === lastSceneKey && !force) return;
-  lastSceneKey = key;
-  var a = document.getElementById('bg'), b = document.getElementById('bg2');
-  var showB = a.style.opacity !== '0';
-  (showB ? b : a).innerHTML = Scene.render(currentScene(), period, weather.kind, h);
-  a.style.opacity = showB ? '0' : '1'; b.style.opacity = showB ? '1' : '0';
-  setTimeout(function () { (showB ? a : b).innerHTML = ''; }, 1600); // free the hidden layer
-  document.documentElement.style.setProperty('--acc', period === 'dia' ? '#ffd166' : period === 'noche' ? '#8fb4ff' : '#ffb36b');
-}
-
-/* ---------- weather in Cali (Open-Meteo, no key needed) ---------- */
-function loadWeather() {
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CALI.lat + '&longitude=' + CALI.lon + '&current=temperature_2m,weather_code&timezone=America%2FBogota';
-  var x = new XMLHttpRequest();
-  x.open('GET', url); x.timeout = 10000;
-  x.onload = function () {
-    try {
-      var c = JSON.parse(x.responseText).current, code = c.weather_code;
-      weather.temp = Math.round(c.temperature_2m);
-      weather.kind = code <= 1 ? 'despejado' : code <= 48 ? 'nublado' : 'lluvia';
-      weather.text = code <= 1 ? 'Despejado' : code <= 3 ? 'Parcialmente nublado' : code <= 48 ? 'Nublado' : code >= 95 ? 'Tormenta' : 'Lluvia';
-    } catch (e) {}
-    showWeather(); paintBackground();
-  };
-  x.send();
-}
-function showWeather() {
-  document.getElementById('temp').textContent = weather.temp === null ? '' : weather.temp + '°';
-  document.getElementById('wx').textContent = 'Cali' + (weather.text ? ' · ' + weather.text : '');
-}
-
-/* ---------- apps ----------
-   TizenBrew modules can't list installed apps, so this is the list found on this TV.
+var W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+/* Free-licensed photos from Wikimedia Commons (author and licence are shown on screen). */
+var PHOTOS = [
+  { night:false, place:'Cerro de las Tres Cruces, Cali', by:'David', lic:'CC BY 2.0', src: W + 'b/b1/El_cerro_de_las_tres_cruces.jpg/1920px-El_cerro_de_las_tres_cruces.jpg' },
+  { night:false, place:'Cristo Rey, Cali', by:'Reg Natarajan', lic:'CC BY 2.0', src: W + 'e/e4/Estatua_de_Cristo_Rey_-_Cali%2C_Colombia.jpg/1920px-Estatua_de_Cristo_Rey_-_Cali%2C_Colombia.jpg' },
+  { night:false, place:'Cali desde las Tres Cruces', by:'Hectorangelazul', lic:'CC BY-SA 4.0', src: W + 'd/df/CERRO_DE_LAS_TRES_CRUCES%2C_VISTA_DE_LA_CIUDAD_SANTIAGO_DE_CALI.JPG/1920px-CERRO_DE_LAS_TRES_CRUCES%2C_VISTA_DE_LA_CIUDAD_SANTIAGO_DE_CALI.JPG' },
+  { night:false, place:'Valle del río Cauca', by:'Carlos Chalarca', lic:'CC BY 3.0', src: W + '2/2b/Panor%C3%A1mica_Valle_Del_R%C3%ADo_Cauca_%2894757795%29.jpeg/1920px-Panor%C3%A1mica_Valle_Del_R%C3%ADo_Cauca_%2894757795%29.jpeg' },
+  { night:false, place:'El Águila, Valle del Cauca', by:'Hoako', lic:'CC BY-SA 3.0', src: W + '3/33/El_%C3%81guila_%2826%29%2C_Valle%2C_Colombia.JPG/1920px-El_%C3%81guila_%2826%29%2C_Valle%2C_Colombia.JPG' },
+  { night:false, place:'Valle del Cocora', by:'Estebanhphoto', lic:'CC BY 4.0', src: W + '0/00/Paisaje_Valle_del_Cocora.jpg/1920px-Paisaje_Valle_del_Cocora.jpg' },
+  { night:true, place:'La Merced al atardecer, Cali', by:'Manuel Alejandro Suárez Marín', lic:'CC BY-SA 4.0', src: W + '2/2a/Museo_Arqueologico_la_Merced%2C_Pleno_atardecer_Santiago_de_Cali-_Valle_del_Cauca_-_Colombia.jpg/1920px-Museo_Arqueologico_la_Merced%2C_Pleno_atardecer_Santiago_de_Cali-_Valle_del_Cauca_-_Colombia.jpg' },
+  { night:true, place:'Valle del Cocora al anochecer', by:'Deivid Sáenz', lic:'CC0', src: W + '7/7d/Valle_Del_Cocora_silhouette_%28Unsplash%29.jpg/1920px-Valle_Del_Cocora_silhouette_%28Unsplash%29.jpg' }
+];
+/* TizenBrew modules can't list installed apps, so this is the list found on this TV.
    id = the TV's app id; bg/fg = brand-coloured tile (no logo images are bundled). */
 var APP_LIST = [
   { id: 'tizentube', name: 'Sin anuncios', label: 'TizenTube', bg: 'linear-gradient(135deg,#ff0033,#8a0018)', fg: '#fff' },
@@ -146,15 +91,57 @@ var APP_LIST = [
   { id: '3202010022079', name: 'ViX', label: 'ViX', bg: '#ff5a00', fg: '#fff' },
   { id: '3201512006963', name: 'Plex', label: 'plex', bg: '#1f1f1f', fg: '#e5a00d' }
 ];
-function loadApps(done) { done(APP_LIST); }
+var DEFAULT_FAVS = ['tizentube', '3201907018807', '3201910019365', '3201901017640', '3201606009684', '3201601007230'];
 
+var onTv = typeof tizen !== 'undefined';
+var favIds = [], editMode = false, photoIdx = -1, showA = true;
+var rows = [], cur = { r:1, i:0 };
+
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* ---------- background photos ---------- */
+function isNight() { var h = new Date().getHours(); return h >= 18 || h < 6; }
+function nextPhoto() {
+  var pool = [];
+  PHOTOS.forEach(function (p, i) { if (p.night === isNight()) pool.push(i); });
+  var k = pool.indexOf(photoIdx);
+  photoIdx = pool[(k + 1) % pool.length];
+  var p = PHOTOS[photoIdx];
+  var img = new Image();
+  img.onload = function () {                     // swap only once the photo is loaded, so there is no flash
+    var a = document.getElementById('bgA'), b = document.getElementById('bgB');
+    var show = showA ? a : b, hide = showA ? b : a;
+    show.style.backgroundImage = 'url("' + p.src + '")';
+    show.className = 'bg on'; hide.className = 'bg';
+    showA = !showA;
+    document.getElementById('credit').textContent = p.place + ' · Foto: ' + p.by + ' (' + p.lic + ', Wikimedia Commons)';
+  };
+  img.src = p.src;
+}
+
+/* ---------- weather in Cali (Open-Meteo, no key needed) ---------- */
+function loadWeather() {
+  var x = new XMLHttpRequest();
+  x.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=' + CALI.lat + '&longitude=' + CALI.lon + '&current=temperature_2m,weather_code&timezone=America%2FBogota');
+  x.timeout = 10000;
+  x.onload = function () {
+    try {
+      var c = JSON.parse(x.responseText).current, code = c.weather_code;
+      document.getElementById('temp').textContent = Math.round(c.temperature_2m) + '°';
+      document.getElementById('wx').textContent = 'Cali · ' + (code <= 1 ? 'Despejado' : code <= 3 ? 'Parcialmente nublado' : code <= 48 ? 'Nublado' : code >= 95 ? 'Tormenta' : 'Lluvia');
+    } catch (e) {}
+  };
+  x.send();
+}
+
+/* ---------- apps ---------- */
 function launch(app) {
   if (app.id === 'tizentube') { // back to TizenBrew, where TizenTube is opened
     if (history.length > 1) history.back(); else location.href = 'http://127.0.0.1:8081/tizenbrew-ui/dist/index.html';
     return;
   }
-  if (!onTv && location.protocol === 'file:') { flash('Abriría: ' + app.name); return; }
-  // The TV's own local API opens any installed app (same thing a phone remote app does)
+  if (location.protocol === 'file:') { flash('Abriría: ' + app.name); return; }
+  // The TV's own local API opens any installed app (the same thing a phone remote app does)
   fetch('http://127.0.0.1:8001/api/v2/applications/' + app.id, { method: 'POST', mode: 'no-cors' })
     .catch(function () {
       try { tizen.application.launch(app.id, null, function () { flash('No se pudo abrir ' + app.name); }); }
@@ -166,10 +153,8 @@ function launch(app) {
 function tile(app, withStar) {
   var t = document.createElement('div');
   t.className = 'tile';
-  var brand = app.bg
-    ? '<div class="brand" style="background:' + app.bg + ';color:' + app.fg + '">' + esc(app.label || app.name) + '</div>'
-    : '<div class="ini" style="background:' + COLORS[Math.abs(hash(app.name)) % COLORS.length] + '">' + esc(app.name.charAt(0).toUpperCase()) + '</div>';
-  t.innerHTML = brand + '<div class="nm">' + esc(app.name) + '</div>' + (withStar ? '<span class="star2">★</span>' : '');
+  t.innerHTML = '<div class="brand" style="background:' + app.bg + ';color:' + app.fg + '">' + esc(app.label) + '</div>' +
+                '<div class="nm">' + esc(app.name) + '</div>' + (withStar ? '<span class="star2">★</span>' : '');
   return t;
 }
 function toolTile(label) { var t = document.createElement('div'); t.className = 'tile'; t.textContent = label; return t; }
@@ -180,9 +165,15 @@ function render() {
   var favEl = document.getElementById('favs'), allEl = document.getElementById('all'), toolEl = document.getElementById('tools');
   favEl.innerHTML = ''; allEl.innerHTML = ''; toolEl.innerHTML = '';
 
+  var tools = [
+    { label: editMode ? '✓ Listo' : '✎ Editar favoritas', action: toggleEdit },
+    { label: '🖼 Otra foto', action: nextPhoto }
+  ].map(function (o) { var t = toolTile(o.label); toolEl.appendChild(t); return { el: t, action: o.action }; });
+  rows.push({ items: tools, cols: tools.length, right: true });
+
   var favItems = [];
   favIds.forEach(function (id) {
-    var app = apps.filter(function (a) { return a.id === id; })[0];
+    var app = APP_LIST.filter(function (a) { return a.id === id; })[0];
     if (!app) return;
     var t = tile(app); favEl.appendChild(t);
     favItems.push({ el: t, action: function () { if (editMode) toggleFav(app.id); else launch(app); } });
@@ -190,28 +181,22 @@ function render() {
   if (!favItems.length) { var e = document.createElement('div'); e.id = 'empty'; e.textContent = 'Pulsa "Editar favoritas" y elige tus apps.'; favEl.appendChild(e); }
   else rows.push({ items: favItems, cols: favItems.length });
 
-  var allItems = apps.map(function (app) {
+  var allItems = APP_LIST.map(function (app) {
     var t = tile(app, favIds.indexOf(app.id) >= 0); allEl.appendChild(t);
     return { el: t, action: function () { if (editMode) toggleFav(app.id); else launch(app); } };
   });
-  var cols = 8;
-  for (var i = 0; i < allItems.length; i += cols) rows.push({ items: allItems.slice(i, i + cols), cols: cols, scroll: true });
-
-  var tools = [
-    { label: editMode ? '✓ Listo' : '✎ Editar favoritas', action: toggleEdit },
-    { label: '🏞 Fondo: ' + SCENES[sceneIdx].label, action: nextScene }
-  ].map(function (o) { var t = toolTile(o.label); toolEl.appendChild(t); return { el: t, action: o.action }; });
-  rows.unshift({ items: tools, cols: tools.length, right: true }); // tools sit top-right, above favourites
+  for (var i = 0; i < allItems.length; i += 8) rows.push({ items: allItems.slice(i, i + 8), cols: 8, scroll: true });
 
   cur.r = Math.min(keepR, rows.length - 1);
   cur.i = Math.min(keepI, rows[cur.r].items.length - 1);
   focus();
   document.getElementById('hint').textContent = editMode
     ? 'Modo edición: OK en una app de "Todas" la añade · OK en una favorita la quita · Atrás para terminar'
-    : 'OK abre la app · botón rojo: editar favoritas · botón verde: cambiar fondo';
+    : 'OK abre la app · botón rojo: editar favoritas · botón verde: otra foto';
 }
 function focus() {
-  document.querySelectorAll('.tile.focus').forEach(function (t) { t.classList.remove('focus'); });
+  var old = document.querySelector('.tile.focus');
+  if (old) old.classList.remove('focus');
   var it = rows[cur.r] && rows[cur.r].items[cur.i];
   if (!it) return;
   it.el.classList.add('focus');
@@ -226,25 +211,24 @@ function move(dr, di) {
     cur.r = nr;
     var n = rows[nr].items.length;
     if (rows[nr].scroll && from.scroll) cur.i = Math.min(cur.i, n - 1);
-    else if (rows[nr].right) cur.i = n - 1;          // tools are on the right edge
-    else if (from.right) cur.i = rows[nr].items.length - 1;
+    else if (rows[nr].right) cur.i = n - 1;
+    else if (from.right) cur.i = n - 1;
     else cur.i = Math.min(n - 1, Math.round(frac * (rows[nr].cols - 1)));
   } else cur.i = Math.max(0, Math.min(rows[cur.r].items.length - 1, cur.i + di));
   focus();
 }
-function toggleFav(id) { var k = favIds.indexOf(id); if (k >= 0) favIds.splice(k, 1); else favIds.push(id); store('favs', favIds); render(); }
+function toggleFav(id) { var k = favIds.indexOf(id); if (k >= 0) favIds.splice(k, 1); else favIds.push(id); store('favs2', favIds); render(); }
 function toggleEdit() { editMode = !editMode; document.body.classList.toggle('edit', editMode); render(); }
-function nextScene() { sceneIdx = (sceneIdx + 1) % SCENES.length; store('scene', sceneIdx); paintBackground(true); render(); }
 function flash(msg) { document.getElementById('hint').textContent = msg; setTimeout(render, 2500); }
 
+var lastNight = isNight();
 function tick() {
   var d = new Date(), h = d.getHours();
   document.getElementById('clock').textContent = ('0' + h).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   document.getElementById('date').textContent = d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
   document.getElementById('hello').textContent = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-  paintBackground();
+  if (isNight() !== lastNight) { lastNight = isNight(); nextPhoto(); } // switch to day/night photos
 }
-function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 document.addEventListener('keydown', function (e) {
@@ -255,7 +239,7 @@ document.addEventListener('keydown', function (e) {
     case KEY.DOWN: move(1, 0); break;
     case KEY.ENTER: var it = rows[cur.r] && rows[cur.r].items[cur.i]; if (it) it.action(); break;
     case KEY.RED: toggleEdit(); break;
-    case KEY.GREEN: nextScene(); break;
+    case KEY.GREEN: nextPhoto(); break;
     case KEY.BACK: case KEY.BACK_PC: if (editMode) toggleEdit(); break;
     default: return;
   }
@@ -264,22 +248,11 @@ document.addEventListener('keydown', function (e) {
 
 if (onTv) { try { ['ColorF0Red', 'ColorF1Green'].forEach(function (k) { tizen.tvinputdevice.registerKey(k); }); } catch (e) {} }
 
-sceneIdx = store('scene') || 0;
-tick(); setInterval(tick, 10000);
-loadWeather(); setInterval(loadWeather, 20 * 60000);
-loadApps(function (list) {
-  apps = list;
-  favIds = store('favs');
-  if (!favIds) {
-    favIds = [];
-    DEFAULT_FAVS.forEach(function (want) {
-      var a = apps.filter(function (x) { return x.name.toLowerCase().indexOf(want) >= 0; })[0];
-      if (a && favIds.indexOf(a.id) < 0) favIds.push(a.id);
-    });
-    store('favs', favIds);
-  }
-  render();
-});
+favIds = store('favs2') || DEFAULT_FAVS.slice();
+tick(); setInterval(tick, 30000);
+nextPhoto(); setInterval(nextPhoto, 10 * 60000);     // new photo every 10 minutes
+loadWeather(); setInterval(loadWeather, 30 * 60000);
+render();
 </script>
 </body>
 </html>
